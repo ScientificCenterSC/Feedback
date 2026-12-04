@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استبيان تقييم الكورس</title>
+  <!-- رابط Google Apps Script Web App (/exec) للاتصال المباشر مع Google Sheets -->
+  <meta name="feedback-web-app-url" content="https://script.google.com/macros/s/AKfycbxNV436RwkZuvCN0xxRu3kQEGTW9RbLT2f7vtjI23VYRRGSXM6ro0tSN5F3ayTmfl_f/exec" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sticky Top Progress Header -->
+  <div class="progress-sticky" role="region" aria-label="تقدم إكمال الاستبيان">
+    <div class="progress-sticky-inner">
+      <div class="progress-meta">
+        <span class="progress-label" id="progressLabel">اكتمل 0 من 6 أسئلة أساسية</span>
+        <span class="progress-percent" id="progressPercent">0%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="page-wrapper">
+    <div class="container">
+      <!-- Form Card -->
+      <section class="card" id="formCard" aria-labelledby="formTitle">
+        <header class="form-header">
+          <div class="header-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              <path d="M8 9h8"></path>
+              <path d="M8 13h6"></path>
+            </svg>
+          </div>
+          <h1 id="formTitle" class="form-title">شاركنا رأيك في الكورس</h1>
+          <p class="form-subtitle">
+            هدفنا نسمع تجربتك الحقيقية لحد دلوقتي عشان نطوّر الكورس ونخلي الاستفادة أكبر ليك ولكل المتدربين.
+          </p>
+
+          <!-- Anonymity Reassurance Banner -->
+          <div class="privacy-banner" role="note">
+            <div class="privacy-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </div>
+            <p class="privacy-text">
+              <strong>مشاركتك مجهولة تمامًا:</strong> مش بنطلب اسمك أو إيميلك أو رقم تليفونك أو أي بيانات شخصية، وإجاباتك مش هتأثر نهائيًا على تقييمك أو علاقتك بالمحاضر. خد راحتك وقول رأيك بكل صراحة.
+            </p>
+          </div>
+        </header>
+
+        <form id="feedbackForm" novalidate>
+          <!-- Section A: Course Information -->
+          <div class="form-section">
+            <div class="section-heading">
+              <span class="section-step">1</span>
+              <div>
+                <h2 class="section-title">بيانات الكورس</h2>
+                <p class="section-desc">اختار الكورس والمدة اللي بقالك فيها معانا</p>
+              </div>
+            </div>
+
+            <!-- 1. Course Name (Required Dropdown) -->
+            <div class="field-group" data-field="courseName">
+              <label for="courseName" class="field-label">
+                اسم الكورس
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <div class="select-wrapper">
+                <select id="courseName" name="courseName" class="form-control form-select" required aria-required="true">
+                  <option value="" disabled selected>اختر الكورس...</option>
+                  <option value="داتا انالسيز">داتا انالسيز</option>
+                  <option value="نظام البكالوريا">نظام البكالوريا</option>
+                  <option value="نظام ال applied ai">نظام ال applied ai</option>
+                  <option value="برنامج البايثون">برنامج البايثون</option>
+                  <option value="برنامج البايثون المتقدم">برنامج البايثون المتقدم</option>
+                </select>
+              </div>
+              <p class="field-error" id="courseNameError" role="alert" aria-live="polite"></p>
+            </div>
+
+            <!-- 2. Course Duration (Required Radio Cards) -->
+            <fieldset class="field-group fieldset-reset" data-field="courseDuration">
+              <legend class="field-label">
+                بقالك قد إيه بتحضر الكورس ده؟
+                <span class="required-mark" aria-hidden="true">*</span>
+              </legend>
+              <div class="duration-grid" role="radiogroup" aria-required="true">
+                <label class="choice-card">
+                  <input type="radio" name="courseDuration" value="أقل من شهر" required />
+                  <span class="choice-card-body">
+                    <span class="choice-radio-dot" aria-hidden="true"></span>
+                    <span class="choice-text">أقل من شهر</span>
+                  </span>
+                </label>
+
+                <label class="choice-card">
+                  <input type="radio" name="courseDuration" value="من شهر لشهرين" required />
+                  <span class="choice-card-body">
+                    <span class="choice-radio-dot" aria-hidden="true"></span>
+                    <span class="choice-text">من شهر لشهرين</span>
+                  </span>
+                </label>
+
+                <label class="choice-card">
+                  <input type="radio" name="courseDuration" value="أكتر من شهرين" required />
+                  <span class="choice-card-body">
+                    <span class="choice-radio-dot" aria-hidden="true"></span>
+                    <span class="choice-text">أكتر من شهرين</span>
+                  </span>
+                </label>
+              </div>
+              <p class="field-error" id="courseDurationError" role="alert" aria-live="polite"></p>
+            </fieldset>
+          </div>
+
+          <hr class="section-divider" />
+
+          <!-- Section B: Feedback Questions -->
+          <div class="form-section">
+            <div class="section-heading">
+              <span class="section-step">2</span>
+              <div>
+                <h2 class="section-title">تجربتك وملاحظاتك</h2>
+                <p class="section-desc">اكتب بصراحة — كل تفصيلة بتساعدنا نتحسن</p>
+              </div>
+            </div>
+
+            <!-- Question 1: Positive Feedback -->
+            <div class="field-group" data-field="positiveFeedback">
+              <label for="positiveFeedback" class="field-label">
+                ما أكتر حاجة عجبتك في الكورس لحد دلوقتي؟
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="positiveFeedback"
+                name="positiveFeedback"
+                class="form-control form-textarea"
+                rows="4"
+                maxlength="3000"
+                placeholder="احكيلنا عن أكتر حاجة استفدت منها أو حبيتها في الكورس..."
+                required
+                aria-required="true"
+              ></textarea>
+              <div class="field-footer">
+                <p class="field-error" id="positiveFeedbackError" role="alert" aria-live="polite"></p>
+                <span class="char-count" data-for="positiveFeedback">0 / 3000</span>
+              </div>
+            </div>
+
+            <!-- Question 2: Negative Feedback -->
+            <div class="field-group" data-field="negativeFeedback">
+              <label for="negativeFeedback" class="field-label">
+                إيه الحاجات اللي مش عاجباك أو حاسس إنها محتاجة تتحسن؟
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="negativeFeedback"
+                name="negativeFeedback"
+                class="form-control form-textarea"
+                rows="4"
+                maxlength="3000"
+                placeholder="ممكن تكون طريقة الشرح، سرعة المحاضرات، المحتوى، التطبيق العملي، تنظيم المحاضرات أو أي حاجة تانية..."
+                required
+                aria-required="true"
+              ></textarea>
+              <div class="field-footer">
+                <p class="field-error" id="negativeFeedbackError" role="alert" aria-live="polite"></p>
+                <span class="char-count" data-for="negativeFeedback">0 / 3000</span>
+              </div>
+            </div>
+
+            <!-- Question 3: Suggested Improvements -->
+            <div class="field-group" data-field="suggestedImprovements">
+              <label for="suggestedImprovements" class="field-label">
+                إيه اللي لو طورناه أو غيرناه هتحس إنك مستفيد أكتر من الكورس؟
+                <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="suggestedImprovements"
+                name="suggestedImprovements"
+                class="form-control form-textarea"
+                rows="4"
+                maxlength="3000"
+                placeholder="لو عندك اقتراح لتطوير المحتوى أو طريقة الشرح أو المشاريع أو التمارين، شاركنا بيه..."
+                required
+                aria-required="true"
+              ></textarea>
+              <div class="field-footer">
+                <p class="field-error" id="suggestedImprovementsError" role="alert" aria-live="polite"></p>
+                <span class="char-count" data-for="suggestedImprovements">0 / 3000</span>
+              </div>
+            </div>
+
+            <!-- Question 4: Overall Satisfaction (1-5 Scale) -->
+            <fieldset class="field-group fieldset-reset" data-field="satisfactionRating">
+              <legend class="field-label">
+                بشكل عام، إيه تقييمك لتجربتك في الكورس لحد دلوقتي؟
+                <span class="required-mark" aria-hidden="true">*</span>
+              </legend>
+              <div class="rating-grid" role="radiogroup" aria-required="true">
+                <label class="rating-card" data-rating="1">
+                  <input type="radio" name="satisfactionRating" value="1" required />
+                  <span class="rating-card-body">
+                    <span class="rating-number">1</span>
+                    <span class="rating-label">مش راضي خالص</span>
+                  </span>
+                </label>
+
+                <label class="rating-card" data-rating="2">
+                  <input type="radio" name="satisfactionRating" value="2" required />
+                  <span class="rating-card-body">
+                    <span class="rating-number">2</span>
+                    <span class="rating-label">محتاج تحسين كبير</span>
+                  </span>
+                </label>
+
+                <label class="rating-card" data-rating="3">
+                  <input type="radio" name="satisfactionRating" value="3" required />
+                  <span class="rating-card-body">
+                    <span class="rating-number">3</span>
+                    <span class="rating-label">متوسط</span>
+                  </span>
+                </label>
+
+                <label class="rating-card" data-rating="4">
+                  <input type="radio" name="satisfactionRating" value="4" required />
+                  <span class="rating-card-body">
+                    <span class="rating-number">4</span>
+                    <span class="rating-label">كويس جدًا</span>
+                  </span>
+                </label>
+
+                <label class="rating-card" data-rating="5">
+                  <input type="radio" name="satisfactionRating" value="5" required />
+                  <span class="rating-card-body">
+                    <span class="rating-number">5</span>
+                    <span class="rating-label">ممتاز</span>
+                  </span>
+                </label>
+              </div>
+              <p class="field-error" id="satisfactionRatingError" role="alert" aria-live="polite"></p>
+            </fieldset>
+
+            <!-- Question 5: Additional Comments (Optional) -->
+            <div class="field-group" data-field="additionalComments">
+              <label for="additionalComments" class="field-label">
+                في أي حاجة تانية حابب تقولها أو تقترحها؟
+                <span class="optional-badge">اختياري</span>
+              </label>
+              <textarea
+                id="additionalComments"
+                name="additionalComments"
+                class="form-control form-textarea"
+                rows="3"
+                maxlength="3000"
+                placeholder="أي ملاحظة إضافية أو فكرة حابب تشاركها معانا..."
+              ></textarea>
+              <div class="field-footer">
+                <p class="field-error" id="additionalCommentsError" role="alert" aria-live="polite"></p>
+                <span class="char-count" data-for="additionalComments">0 / 3000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Global Error Banner (preserves user inputs for retry) -->
+          <div class="alert-banner alert-error" id="submitErrorBanner" role="alert" hidden>
+            <div class="alert-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <div class="alert-content">
+              <p class="alert-title" id="submitErrorTitle">حصلت مشكلة أثناء إرسال تقييمك</p>
+              <p class="alert-message" id="submitErrorMessage">إجاباتك لسه محفوظة زي ما هي — تقدر تحاول تبعتها تاني دلوقتي.</p>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" id="submitBtn">
+              <span class="btn-spinner" id="submitSpinner" aria-hidden="true" hidden></span>
+              <span class="btn-text" id="submitBtnText">إرسال التقييم</span>
+              <svg class="btn-arrow" id="submitBtnIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+            </button>
+            <p class="submit-note">إرسال التقييم بياخد لحظات، وبيتحفظ بشكل آمن ومجهول تمامًا.</p>
+          </div>
+        </form>
+      </section>
+
+      <!-- Success Card -->
+      <section class="card success-card" id="successCard" aria-live="polite" hidden>
+        <div class="success-icon-wrap" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+
+        <h2 class="success-title">شكرًا جدًا على وقتك ومشاركتك ❤️</h2>
+
+        <p class="success-body">
+          رأيك بيفرق معانا فعلًا، وبيساعدنا نطور الكورس ونخلي تجربتك أفضل.
+        </p>
+
+        <p class="success-body">
+          هنراجع كل الملاحظات والاقتراحات باهتمام.
+        </p>
+
+        <div class="receipt-pill" id="receiptPill" hidden>
+          <span>رقم المشاركة المرجعي:</span>
+          <strong id="receiptId" dir="ltr"></strong>
+        </div>
+
+        <button type="button" class="btn-secondary" id="newResponseBtn">
+          إرسال تقييم لكورس آخر
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
